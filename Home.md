@@ -51,6 +51,26 @@ samplename=$(basename $infile | sed 's/.fq//')
 --outSAMtype BAM SortedByCoordinate
 ```
 
+Count:
+```
+module load htseq
+module load pysam
+
+for f in *bam
+do
+    samplename=$(basename $f | sed 's/Aligned.sortedByCoord.out.bam//g')
+    echo $base
+    htseq-count \
+    --format=bam \
+    --order=pos \
+    --stranded=no \
+    --type=gene \
+    --idattr=ID \
+    $f \
+    ../Ppersica_298_v2.1.gene_exons.gff3 \
+    >${samplename}.counts.txt
+done
+```
 
 ### Salmon
 
