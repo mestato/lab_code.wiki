@@ -53,3 +53,38 @@ samplename=$(basename $infile | sed 's/.fq//')
 
 
 ### Salmon
+
+Index the transcripts:
+```
+/lustre/haven/proj/UTK0138/software/salmon-latest_linux_x86_64/bin/salmon \
+index \
+-t Ppersica_298_v2.1.transcript.fa \
+-i salmon_idx
+```
+
+Map:
+```
+#PBS -S /bin/bash
+#PBS -A ACF-UTK0138
+#PBS -l nodes=1:ppn=2,walltime=00:20:00
+#PBS -l advres=epp622.13776065
+#PBS -N salmon-map
+#PBS -m abe
+#PBS -M mstaton1@utk.edu
+#PBS -t 1-6
+
+cd $PBS_O_WORKDIR
+
+infile=$(sed -n -e "${PBS_ARRAYID} p" filenames.txt)
+
+samplename=$(basename $infile | sed 's/.fq//')
+
+/lustre/haven/proj/UTK0138/software/salmon-latest_linux_x86_64/bin/salmon \
+quant \
+-i ../salmon_idx \
+-l A \
+-r $infile \
+--validateMappings \
+-p 2 \
+-o ${samplename}_transcripts_quant
+```
